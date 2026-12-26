@@ -9,8 +9,11 @@ const reviewRoutes = require('./routes/reviewRoutes');
 const chatRoutes = require('./routes/chatRoutes');
 const swaggerUi = require('swagger-ui-express');
 const swaggerDocument = require('./docs/swagger');
+const { apiLimiter, authLimiter } = require('./middlewares/rateLimit');
 
 const app = express();
+
+app.set('trust proxy', 1);
 
 app.use(cors());
 app.use(express.json());
@@ -19,6 +22,8 @@ app.use(express.urlencoded({ extended: true }));
 // Akses file statis upload lokal & halaman tampilan public (chatbot)
 app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 app.use(express.static(path.join(__dirname, '../public')));
+app.use('/api', apiLimiter);
+app.use('/api/auth', authLimiter);
 
 app.get('/', (req, res) => {
   res.status(200).json({
